@@ -7,7 +7,7 @@ import * as sessionRepo from '../repositories/sessionRepository.js';
 
 const SALT_ROUNDS = 10;
 const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_LENGTH = 72; // bcrypt ignores anything longer
+const MAX_PASSWORD_LENGTH = 72; // bcrypt ignores anything past 72 bytes
 
 // We store a hash of the session token, so a database leak doesn't leak sessions
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
@@ -37,9 +37,10 @@ export const register = async ({ username, email, password }) => {
   if (typeof username !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
     throw new AppError('Username, email and password are required', 400);
   }
-  if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+  // truncates() counts bytes, not letters: emoji and non-English letters take 2 to 4 bytes each
+  if (password.length < MIN_PASSWORD_LENGTH || bcrypt.truncates(password)) {
     throw new AppError(
-      `Password must be ${MIN_PASSWORD_LENGTH} to ${MAX_PASSWORD_LENGTH} characters`,
+      `Password must be ${MIN_PASSWORD_LENGTH} to ${MAX_PASSWORD_LENGTH} characters (emoji and non-English letters count as more than one)`,
       400
     );
   }
@@ -79,13 +80,16 @@ export const login = async ({ email, password }) => {
   return { user: toPublicUser(user), token };
 };
 
-export const logout = async (token) => {
-  if (token) await sessionRepo.deleteSession(hashToken(token));
-};
+// Ends the session and returns it (null if there was none), so its live connections can be closed too
+export const logout = async (token) => (token ? sessionRepo.deleteSession(hashToken(token)) : null);
 
-// Used by the auth middleware now, and by Socket.IO later
-export const getUserBySessionToken = async (token) => {
+// The session behind a cookie token, with its user filled in, or null if it ended.
+// Socket.IO uses it: it needs the session's id and end time, not just the user.
+export const getActiveSession = async (token) => {
   if (!token) return null;
   const session = await sessionRepo.findActiveSessionWithUser(hashToken(token));
-  return session?.user ?? null;
+  return session?.user ? session : null;
 };
+
+// Used by the auth middleware
+export const getUserBySessionToken = async (token) => (await getActiveSession(token))?.user ?? null;

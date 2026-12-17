@@ -26,6 +26,20 @@
     color: var(--text);
 }
 
+/* A button that looks like a link (Try again, Remove) */
+.text-button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--main);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.text-button:hover {
+    text-decoration: underline;
+}
+
 /* Circle with a letter */
 .avatar {
     position: relative;
@@ -52,6 +66,13 @@
     background-color: var(--online);
 }
 
+/* The profile page's bigger circle */
+.avatar-big {
+    width: 72px;
+    height: 72px;
+    font-size: 1.75rem;
+}
+
 /* ---------- Sidebar ---------- */
 
 .sidebar {
@@ -71,8 +92,28 @@
     border-bottom: 1px solid var(--border);
 }
 
+/* Your avatar and name: a button that opens your profile */
+.profile-button {
+    flex: 1; /* pushes the other buttons to the right */
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px;
+    margin: -4px; /* the hover color reaches around the avatar without moving it */
+    border: none;
+    border-radius: 12px;
+    background: none;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.profile-button:hover {
+    background-color: var(--bg);
+}
+
 .sidebar-username {
-    flex: 1; /* pushes the logout button to the right */
     font-weight: 600;
 }
 
@@ -189,9 +230,17 @@
     font-weight: 600;
 }
 
+.chat-header-text {
+    flex: 1; /* pushes the group info button to the right */
+    min-width: 0; /* lets a long member list shrink and get "..." */
+}
+
 .chat-header-status {
     color: var(--text-muted);
     font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .messages {
@@ -238,6 +287,14 @@
     }
 }
 
+/* Who wrote it, above other people's messages in groups */
+.message-sender {
+    display: block;
+    color: var(--main);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
 .message-time {
     display: block;
     margin-top: 2px;
@@ -246,7 +303,8 @@
     text-align: right;
 }
 
-.send-error {
+/* A one-line error under the search box, or above the message box */
+.error-line {
     margin: 0;
     padding: 6px 20px;
     color: var(--danger);
@@ -292,6 +350,134 @@
 .send-button:disabled {
     opacity: 0.5;
     cursor: default;
+}
+
+/* ---------- Panels on the right: profile, new group, group info ---------- */
+
+.panel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface);
+}
+
+.panel .back-button {
+    display: flex; /* panels always have a way back, also on computers */
+}
+
+.panel-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Its labels and inputs are styled in index.css, like the login form */
+.panel-form {
+    flex: 1;
+    overflow-y: auto;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto; /* centered on wide screens */
+    padding: 24px 20px;
+}
+
+/* A small title with what belongs to it underneath (People, Members, Add people) */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-title {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.member-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.member {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+}
+
+.member-name {
+    flex: 1;
+}
+
+.member-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: var(--surface-soft);
+    color: var(--main);
+    font-size: 0.75rem;
+}
+
+/* Group name and its Rename button on one line */
+.rename-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+
+    label {
+        flex: 1;
+    }
+
+    .submit-button {
+        height: 42px;
+        margin-top: 0;
+        padding: 0 18px;
+    }
+}
+
+.panel-group-name {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.danger-button {
+    height: 44px;
+    border: 1px solid var(--danger);
+    border-radius: 12px;
+    background: none;
+    color: var(--danger);
+    cursor: pointer;
+}
+
+.danger-button:hover {
+    background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.form-success {
+    margin: 0;
+    color: var(--online);
+    font-size: 0.85rem;
+}
+
+/* Profile: the big avatar next to your account details */
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.profile-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.profile-detail {
+    color: var(--text-muted);
+    font-size: 0.85rem;
 }
 
 /* ---------- Phones: show the list OR the chat ---------- */

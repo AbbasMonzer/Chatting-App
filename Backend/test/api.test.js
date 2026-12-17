@@ -1,13 +1,14 @@
 // End-to-end checks for the API. Start the server first (npm run dev), then: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { io } from 'socket.io-client';
 
 const API = process.env.API_URL ?? 'http://localhost:5000';
 
 // A tiny client that remembers its session cookie, like a browser would
 const makeClient = () => {
   let cookie = '';
-  return async (method, path, body) => {
+  const request = async (method, path, body) => {
     const res = await fetch(API + path, {
       method,
       headers: { 'Content-Type': 'application/json', cookie },
@@ -17,7 +18,29 @@ const makeClient = () => {
     if (setCookie) cookie = setCookie.split(';')[0];
     return { status: res.status, body: await res.json() };
   };
+  request.cookie = () => cookie; // for the live connection (Socket.IO) tests
+  return request;
 };
+
+// Waits for one event, e.g. "presence:online", whose data passes the check
+const nextEvent = (socket, event, check = () => true) =>
+  new Promise((resolve) => {
+    const listener = (data) => {
+      if (!check(data)) return;
+      socket.off(event, listener);
+      resolve(data);
+    };
+    socket.on(event, listener);
+  });
+
+// Opens a live connection as this client; socket.presence is the online list it gets first
+const connect = (client) =>
+  new Promise((resolve, reject) => {
+    const socket = io(API, { extraHeaders: { cookie: client.cookie() }, transports: ['websocket'] });
+    socket.presence = nextEvent(socket, 'presence:list');
+    socket.once('connect', () => resolve(socket));
+    socket.once('connect_error', reject);
+  });
 
 const signUp = async (client, name) => {
   const res = await client('POST', '/api/auth/register', {
@@ -88,4 +111,126 @@ test('chats are private and inputs are checked', async () => {
 
   // Logged out: nothing works
   assert.equal((await makeClient()('GET', '/api/conversations')).status, 401);
+});
+
+test('passwords are measured in bytes, the way bcrypt counts them', async () => {
+  const id = Date.now().toString().slice(-8);
+  const res = await makeClient()('POST', '/api/auth/register', {
+    username: `ola_${id}`,
+    email: `ola_${id}@test.com`,
+    password: 'é'.repeat(40), // 40 letters but 80 bytes: bcrypt would quietly drop the end
+  });
+  assert.equal(res.status, 400);
+});
+
+test('you can change your username and bio, within the rules', async () => {
+  const id = Date.now().toString().slice(-8);
+  const pat = makeClient();
+  await signUp(pat, `pat_${id}`);
+  await signUp(makeClient(), `sam_${id}`);
+
+  const saved = await pat('PATCH', '/api/users/me', { username: ` Pat2_${id} `, bio: 'Hi, I am Pat' });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.user.username, `pat2_${id}`); // trimmed and lowercased
+  assert.equal(saved.body.user.bio, 'Hi, I am Pat');
+  assert.equal((await pat('GET', '/api/auth/me')).body.user.username, `pat2_${id}`);
+
+  // Usernames stay unique, 5 to 20 letters, numbers or _; a bio is at most 150 characters
+  assert.equal((await pat('PATCH', '/api/users/me', { username: `sam_${id}` })).status, 409);
+  assert.equal((await pat('PATCH', '/api/users/me', { username: 'abc' })).status, 400);
+  assert.equal((await pat('PATCH', '/api/users/me', { username: 'no spaces!' })).status, 400);
+  assert.equal((await pat('PATCH', '/api/users/me', { bio: 'x'.repeat(151) })).status, 400);
+  assert.equal((await pat('PATCH', '/api/users/me', { bio: 42 })).status, 400);
+});
+
+test('group chats: the admin manages the group, anyone can leave', async () => {
+  const id = Date.now().toString().slice(-8);
+  const [ann, ben, cat, dan] = [makeClient(), makeClient(), makeClient(), makeClient()];
+  const annUser = await signUp(ann, `ann_${id}`);
+  const benUser = await signUp(ben, `ben_${id}`);
+  const catUser = await signUp(cat, `cat_${id}`);
+  const danUser = await signUp(dan, `dan_${id}`);
+  const newGroup = (body) => ann('POST', '/api/conversations/groups', body);
+
+  // Bad input
+  assert.equal((await newGroup({ name: ' ', userIds: [benUser.id] })).status, 400);
+  assert.equal((await newGroup({ name: 'Trip', userIds: [] })).status, 400);
+  assert.equal((await newGroup({ name: 'Trip', userIds: [annUser.id] })).status, 400);
+  assert.equal((await newGroup({ name: 'Trip', userIds: ['000000000000000000000000'] })).status, 404);
+
+  // Ann makes a group with Ben and Cat, and is its admin
+  const created = await newGroup({ name: 'Trip', userIds: [benUser.id, catUser.id] });
+  assert.equal(created.status, 201);
+  const group = created.body.conversation;
+  assert.equal(group.isGroup, true);
+  assert.equal(group.name, 'Trip');
+  assert.equal(group.adminId, annUser.id);
+  assert.deepEqual(group.members.map((m) => m.username), [`ann_${id}`, `ben_${id}`, `cat_${id}`]);
+
+  // Everyone in it sees the messages, and who wrote them; Dan isn't in it
+  await ben('POST', `/api/conversations/${group.id}/messages`, { text: 'Hello all' });
+  const catMessages = await cat('GET', `/api/conversations/${group.id}/messages`);
+  assert.deepEqual(catMessages.body.messages.map((m) => [m.senderName, m.text]), [[`ben_${id}`, 'Hello all']]);
+  const catChat = (await cat('GET', '/api/conversations')).body.conversations.find((c) => c.id === group.id);
+  assert.equal(catChat.lastMessage.senderName, `ben_${id}`);
+  assert.equal((await dan('GET', `/api/conversations/${group.id}/messages`)).status, 404);
+
+  // Only the admin renames, adds and removes
+  assert.equal((await ben('PATCH', `/api/conversations/${group.id}`, { name: 'Mine' })).status, 403);
+  assert.equal((await ben('POST', `/api/conversations/${group.id}/members`, { userIds: [danUser.id] })).status, 403);
+  assert.equal((await ben('DELETE', `/api/conversations/${group.id}/members/${catUser.id}`)).status, 403);
+
+  const renamed = await ann('PATCH', `/api/conversations/${group.id}`, { name: 'Road trip' });
+  assert.equal(renamed.body.conversation.name, 'Road trip');
+  const added = await ann('POST', `/api/conversations/${group.id}/members`, { userIds: [danUser.id] });
+  assert.equal(added.body.conversation.members.length, 4);
+  assert.equal((await dan('GET', `/api/conversations/${group.id}/messages`)).status, 200);
+  const removed = await ann('DELETE', `/api/conversations/${group.id}/members/${catUser.id}`);
+  assert.equal(removed.body.conversation.members.length, 3);
+  assert.equal((await cat('GET', `/api/conversations/${group.id}/messages`)).status, 404);
+
+  // The admin leaves: of the people left, Ben joined first, so he is the admin now
+  const left = await ann('DELETE', `/api/conversations/${group.id}/members/${annUser.id}`);
+  assert.equal(left.status, 200);
+  assert.equal(left.body.conversation, null);
+  const benChat = (await ben('GET', '/api/conversations')).body.conversations.find((c) => c.id === group.id);
+  assert.equal(benChat.adminId, benUser.id);
+  assert.deepEqual(benChat.members.map((m) => m.username), [`ben_${id}`, `dan_${id}`]);
+
+  // Only Ben and Dan are in the group now, but their private chat is still a different one
+  const benDan = await ben('POST', '/api/conversations', { userId: danUser.id });
+  assert.notEqual(benDan.body.conversation.id, group.id);
+  assert.equal(benDan.body.conversation.isGroup, false);
+});
+
+test('online status only reaches people you chat with, and logging out closes the live connection', { timeout: 10000 }, async () => {
+  const id = Date.now().toString().slice(-8);
+  const [liv, max, zoe] = [makeClient(), makeClient(), makeClient()];
+  const livUser = await signUp(liv, `liv_${id}`);
+  const maxUser = await signUp(max, `max_${id}`);
+  await signUp(zoe, `zoe_${id}`); // a stranger: shares no chat with Liv or Max
+  await liv('POST', '/api/conversations', { userId: maxUser.id });
+
+  const livSocket = await connect(liv);
+  const zoeSocket = await connect(zoe);
+  assert.deepEqual(await zoeSocket.presence, []); // Zoe has no contacts to see
+  const zoeHeard = [];
+  zoeSocket.onAny((event) => zoeHeard.push(event));
+
+  // Max comes online: Liv, who chats with him, hears it; Zoe doesn't
+  const livHears = nextEvent(livSocket, 'presence:online', (userId) => userId === maxUser.id);
+  const maxSocket = await connect(max);
+  await livHears;
+  await new Promise((resolve) => setTimeout(resolve, 300)); // give a wrong message time to arrive
+  assert.deepEqual(zoeHeard, []);
+
+  // Liv logs out: the server closes her live connection, and Max sees her go offline
+  const livClosed = nextEvent(livSocket, 'disconnect');
+  const maxHears = nextEvent(maxSocket, 'presence:offline', (userId) => userId === livUser.id);
+  await liv('POST', '/api/auth/logout');
+  assert.equal(await livClosed, 'io server disconnect');
+  await maxHears;
+
+  maxSocket.disconnect();
+  zoeSocket.disconnect();
 });

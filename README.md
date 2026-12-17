@@ -1,6 +1,8 @@
 # Chat App
 
-A small real-time chat website: sign up, search for people by username, and chat with live messages and online status.
+A small real-time chat website: sign up, search for people by username, chat one to one or in groups with live messages, and edit your profile. Online status is only shown to people you share a chat with.
+
+Groups: whoever creates a group is its admin, and only the admin can rename it or add and remove people. Anyone can leave; if the admin leaves, the member who joined earliest becomes admin.
 
 - **Backend:** Node.js, Express, MongoDB (Mongoose), Socket.IO
 - **Frontend:** React (Vite), plain CSS, axios
@@ -46,32 +48,33 @@ The frontend needs no change: it calls the backend on the same address the page 
 
 ## Check the backend
 
-With the backend running: `cd Backend` then `npm test`.
+With the backend running: `cd Backend` then `npm test`. (`test/limitFailedAttempts.test.js` needs no server; `test/api.test.js` does.)
 
 ## How the code is organized
 
 ```
 Backend/src/
   server.js        starts Express + Socket.IO
-  socket.js        live connection: pushes new messages, online status
+  socket.js        live connection: pushes new messages, chat list changes, online status
   routes/          URL -> controller
   controllers/     reads the request, sends the reply
-  services/        the rules (who may read a chat, message checks)
+  services/        the rules (who may read a chat, group admin rights, message checks)
   repositories/    the only place that talks to MongoDB
-  models/          User, Session, Conversation, Message
-  middleware/      requireAuth (must be logged in), errorHandler
+  models/          User, Session, Conversation (private or group), Message
+  middleware/      requireAuth (must be logged in), limitFailedAttempts (slows password guessing), errorHandler
 
 Frontend/src/
   App.jsx          shows AuthPage or ChatPage
   api/             the only place that calls the backend
-  pages/           AuthPage, ChatPage (+ their CSS)
-  components/      forms, Sidebar, ChatWindow, Avatar
-  index.css        colors (light and dark) and global styles
+  hooks/           useUserSearch (the search box for people)
+  pages/           AuthPage, ChatPage (+ their CSS), ProfilePage (opens inside ChatPage)
+  components/      forms, Sidebar, ChatWindow, Avatar, NewGroupForm, GroupInfo, PeoplePicker
+  index.css        colors (light and dark), form styles and other global styles
 ```
 
 ## How a message travels
 
 1. You press Send: the frontend calls `POST /api/conversations/:id/messages`.
 2. The backend saves it in MongoDB and updates the chat's last message.
-3. Socket.IO pushes it to every open tab of both people.
+3. Socket.IO pushes it to every open tab of everyone in the chat.
 4. Their `ChatPage` adds it to the screen.
