@@ -1,0 +1,57 @@
+* {
+    box-sizing: border-box;
+}
+
+/* Inputs and buttons don't use the page font by default */
+input, button, textarea, select {
+    font: inherit;
+}
+
+/* Light colors (the default) */
+:root {
+    color-scheme: light dark; /* browser parts (scrollbars, inputs) follow the mode too */
+
+    /* Inter if it loaded, otherwise the computer's own font */
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5;
+
+    --bg: #f5f6fa;          /* page background */
+    --surface: #ffffff;     /* cards, the form side */
+    --surface-soft: #f0f1ff; /* the welcome half */
+    --text: #111827;
+    --text-muted: #6b7280;  /* hints, labels, placeholders */
+    --border: #e5e7eb;
+
+    --main: #4f46e5;        /* buttons, links, your own messages */
+    --main-hover: #4338ca;
+    --on-main: #ffffff;     /* text on top of --main */
+
+    --bubble-other: #eef0f4; /* other people's messages */
+    --danger: #dc2626;      /* error messages */
+    --online: #16a34a;      /* online dot */
+}
+
+/* Dark colors: used when the computer is in dark mode */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0f1117;
+        --surface: #191c24;
+        --surface-soft: #1b1e2b;
+        --text: #e6e8ee;
+        --text-muted: #9aa1ad;
+        --border: #2a2f3a;
+
+        --main: #6366f1;
+        --main-hover: #818cf8;
+
+        --bubble-other: #252a35;
+        --danger: #f87171;
+        --online: #22c55e;
+    }
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+}

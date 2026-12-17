@@ -1,0 +1,320 @@
+/* ---------- Page layout: list on the left, chat on the right ---------- */
+
+.chat-page {
+    height: 100vh;
+    height: 100dvh; /* on phones: the visible height, without the browser bars */
+    display: flex;
+    background-color: var(--surface);
+}
+
+/* Shared small round button (logout, back) */
+.icon-button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.icon-button:hover {
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+/* Circle with a letter */
+.avatar {
+    position: relative;
+    flex-shrink: 0; /* never squeezed by long names */
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--main) 15%, var(--surface));
+    color: var(--main);
+    font-weight: 600;
+}
+
+.avatar-dot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    background-color: var(--online);
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+    width: 340px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    background-color: var(--surface);
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-username {
+    flex: 1; /* pushes the logout button to the right */
+    font-weight: 600;
+}
+
+.search-input {
+    margin: 14px 18px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+.search-input:focus,
+.message-form input:focus {
+    outline: none;
+    border-color: var(--main);
+}
+
+.chat-list {
+    flex: 1;
+    overflow-y: auto; /* only the list scrolls, the header stays */
+    margin: 0;
+    padding: 0 10px 10px;
+    list-style: none;
+}
+
+.list-empty {
+    padding: 20px 10px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.chat-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: none;
+    border-radius: 12px;
+    background: none;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-item:hover {
+    background-color: var(--bg);
+}
+
+.chat-item.active {
+    background-color: var(--surface-soft);
+}
+
+.chat-item-text {
+    flex: 1;
+    min-width: 0; /* lets long previews shrink and get "..." */
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-item-name {
+    font-weight: 500;
+}
+
+.chat-item-preview {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* "Hello, how are y..." */
+}
+
+.chat-item-time {
+    align-self: flex-start;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+/* ---------- Chat window ---------- */
+
+.chat-window {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg);
+}
+
+.chat-window-empty {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface);
+}
+
+.back-button {
+    display: none; /* only shown on phones */
+}
+
+.chat-header-name {
+    font-weight: 600;
+}
+
+.chat-header-status {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+}
+
+.messages-note {
+    margin: auto;
+    color: var(--text-muted);
+}
+
+/* One bubble: other people's on the left... */
+.message {
+    max-width: 70%;
+    align-self: flex-start;
+    padding: 8px 12px;
+    border-radius: 16px 16px 16px 4px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+
+    p {
+        margin: 0;
+        white-space: pre-wrap; /* keep the user's line breaks */
+        overflow-wrap: anywhere; /* break very long words instead of overflowing */
+    }
+}
+
+/* ...yours on the right, in the main color */
+.message.mine {
+    align-self: flex-end;
+    border-radius: 16px 16px 4px 16px;
+    border-color: transparent;
+    background-color: var(--main);
+    color: var(--on-main);
+
+    .message-time {
+        color: var(--on-main);
+        opacity: 0.75;
+    }
+}
+
+.message-time {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+.send-error {
+    margin: 0;
+    padding: 6px 20px;
+    color: var(--danger);
+    font-size: 0.85rem;
+}
+
+.message-form {
+    display: flex;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background-color: var(--surface);
+
+    input {
+        flex: 1;
+        height: 44px;
+        padding: 0 16px;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background-color: var(--bg);
+        color: var(--text);
+    }
+}
+
+.send-button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--main);
+    color: var(--on-main);
+    cursor: pointer;
+}
+
+.send-button:hover {
+    background-color: var(--main-hover);
+}
+
+.send-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* ---------- Phones: show the list OR the chat ---------- */
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 100%;
+        border-right: none;
+    }
+
+    .chat-page.has-active .sidebar {
+        display: none;
+    }
+
+    .chat-page:not(.has-active) .chat-window {
+        display: none;
+    }
+
+    .back-button {
+        display: flex;
+    }
+
+    .message {
+        max-width: 85%;
+    }
+}
