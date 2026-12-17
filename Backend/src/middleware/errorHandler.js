@@ -16,6 +16,10 @@ const errorHandler = (err, req, res, next) => {
     const field = Object.keys(err.keyValue ?? {})[0] ?? 'Value';
     return res.status(409).json({ message: `${field} already taken` });
   }
+  // An id in the URL isn't a valid MongoDB id, e.g. /api/conversations/abc/messages
+  if (err.name === 'CastError') {
+    return res.status(400).json({ message: 'Invalid id' });
+  }
   // The request body wasn't valid JSON
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ message: 'Invalid JSON body' });
