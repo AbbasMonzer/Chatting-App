@@ -3,9 +3,9 @@ import Avatar from './Avatar'
 import PanelHeader from './PanelHeader'
 import PeoplePicker from './PeoplePicker'
 
-// A group's details: its name, its people, and leaving it.
+// A group's details: its name, its people (click a name to see their profile), and leaving it.
 // Only the admin may rename it, add people and remove them.
-function GroupInfo({ user, conversation, onlineIds, onRename, onAddMember, onRemoveMember, onBack }) {
+function GroupInfo({ user, conversation, onlineIds, onRename, onAddMember, onRemoveMember, onOpenMember, onBack }) {
   const isAdmin = conversation.adminId === user.id
   const [name, setName] = useState(conversation.name)
   const [error, setError] = useState('')
@@ -53,7 +53,18 @@ function GroupInfo({ user, conversation, onlineIds, onRename, onAddMember, onRem
             {conversation.members.map((member) => (
               <li key={member.id} className="member">
                 <Avatar name={member.username} online={onlineIds.includes(member.id)} />
-                <span className="member-name">{member.id === user.id ? 'You' : member.username}</span>
+                {member.id === user.id ? (
+                  <span className="member-name">You</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="member-name member-link"
+                    onClick={() => onOpenMember(member.id)}
+                    title="View profile"
+                  >
+                    {member.username}
+                  </button>
+                )}
                 {member.id === conversation.adminId && <span className="member-tag">Admin</span>}
                 {isAdmin && member.id !== user.id && (
                   <button

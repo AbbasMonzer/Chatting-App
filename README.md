@@ -1,6 +1,6 @@
 # Chat App
 
-A small real-time chat website: sign up, search for people by username, chat one to one or in groups with live messages, and edit your profile. Online status is only shown to people you share a chat with.
+A small real-time chat website: sign up, search for people by username, chat one to one or in groups with live messages, edit your profile and see other people's. Online status is only shown to people you share a chat with.
 
 Groups: whoever creates a group is its admin, and only the admin can rename it or add and remove people. Anyone can leave; if the admin leaves, the member who joined earliest becomes admin.
 
@@ -88,7 +88,7 @@ Frontend/src/
   api/             the only place that calls the backend
   hooks/           useUserSearch (the search box for people)
   pages/           AuthPage, ChatPage (+ their CSS), ProfilePage (opens inside ChatPage)
-  components/      forms (CodeForm is the email-code step), Sidebar, ChatWindow, Avatar, NewGroupForm, GroupInfo, PeoplePicker
+  components/      forms (CodeForm is the email-code step), Sidebar, ChatWindow, Avatar, NewGroupForm, GroupInfo, UserProfile (someone else's profile), PeoplePicker
   index.css        colors (light and dark), form styles and other global styles
 ```
 

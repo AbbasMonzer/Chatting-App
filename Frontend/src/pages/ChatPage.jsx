@@ -15,6 +15,7 @@ import Sidebar from '../components/Sidebar'
 import ChatWindow from '../components/ChatWindow'
 import NewGroupForm from '../components/NewGroupForm'
 import GroupInfo from '../components/GroupInfo'
+import UserProfile from '../components/UserProfile'
 import ProfilePage from './ProfilePage'
 import './ChatPage.css'
 
@@ -28,7 +29,8 @@ const mergeMessages = (loaded, live = []) => [
 function ChatPage({ user, onUserChange, onLogout }) {
   const [conversations, setConversations] = useState([]) // newest first
   const [activeId, setActiveId] = useState(null) // the open chat
-  const [panel, setPanel] = useState(null) // shown on the right instead of the chat: 'profile', 'newGroup' or 'groupInfo'
+  const [panel, setPanel] = useState(null) // shown on the right instead of the chat: 'profile', 'newGroup', 'groupInfo' or 'person'
+  const [personId, setPersonId] = useState(null) // whose profile the 'person' panel shows
   // Each chat's messages: { conversationId: { status, messages } }.
   // status is undefined until they're loaded, then 'ready', or 'error' if loading failed.
   const [chats, setChats] = useState({})
@@ -116,6 +118,12 @@ function ChatPage({ user, onUserChange, onLogout }) {
     setPanel(null)
   }
 
+  // Someone else's profile: the other person in a private chat, or a group member
+  const openPerson = (userId) => {
+    setPersonId(userId)
+    setPanel('person')
+  }
+
   const startChat = async (userId) => {
     const conversation = await openConversation(userId)
     setConversations((prev) => (prev.some((c) => c.id === conversation.id) ? prev : [conversation, ...prev]))
@@ -150,6 +158,8 @@ function ChatPage({ user, onUserChange, onLogout }) {
   }
 
   const activeConversation = conversations.find((c) => c.id === activeId)
+  // Looked up on every render, so the profile shows a new name or bio once the chat list reloads
+  const person = activeConversation?.members.find((member) => member.id === personId)
   const closePanel = () => setPanel(null)
 
   // The right side: a panel, or the open chat
@@ -167,7 +177,18 @@ function ChatPage({ user, onUserChange, onLogout }) {
         onRename={async (name) => replaceConversation(await renameGroup(activeId, name))}
         onAddMember={async (userId) => replaceConversation(await addMembers(activeId, [userId]))}
         onRemoveMember={handleRemoveMember}
+        onOpenMember={openPerson}
         onBack={closePanel}
+      />
+    )
+  } else if (panel === 'person' && person) {
+    right = (
+      <UserProfile
+        person={person}
+        online={onlineIds.includes(person.id)}
+        onMessage={() => startChat(person.id)}
+        // Back to where it was opened from: the group's info, or the private chat
+        onBack={() => setPanel(activeConversation.isGroup ? 'groupInfo' : null)}
       />
     )
   } else {
@@ -180,7 +201,9 @@ function ChatPage({ user, onUserChange, onLogout }) {
         online={onlineIds.includes(activeConversation?.otherUser?.id)} // private chats only
         onSend={handleSend}
         onRetry={retryLoad}
-        onOpenInfo={() => setPanel('groupInfo')}
+        onOpenInfo={() =>
+          activeConversation.isGroup ? setPanel('groupInfo') : openPerson(activeConversation.otherUser.id)
+        }
         onBack={() => setActiveId(null)}
       />
     )

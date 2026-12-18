@@ -46,6 +46,8 @@ function ChatWindow({ user, conversation, chat, online, onSend, onRetry, onOpenI
     : online
       ? 'Online'
       : 'Offline'
+  // The (i) button on the right opens the group's info, or the other person's profile
+  const infoLabel = isGroup ? 'Group info' : 'View profile'
 
   return (
     <section className="chat-window">
@@ -58,11 +60,9 @@ function ChatWindow({ user, conversation, chat, online, onSend, onRetry, onOpenI
           <div className="chat-header-name">{conversation.name}</div>
           <div className="chat-header-status">{status}</div>
         </div>
-        {isGroup && (
-          <button className="icon-button" onClick={onOpenInfo} aria-label="Group info" title="Group info">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg>
-          </button>
-        )}
+        <button className="icon-button" onClick={onOpenInfo} aria-label={infoLabel} title={infoLabel}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg>
+        </button>
       </header>
 
       <div className="messages">
