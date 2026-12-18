@@ -7,24 +7,22 @@ function LoginForm({ onAuth }) {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [sentTo, setSentTo] = useState('') // the email we sent a code to ('' = not sent yet)
+  const [sentTo, setSentTo] = useState('')
 
-  // One handler for every field: the input's name says which one changed
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const handleSubmit = async (e) => {
-    e.preventDefault() // stop the browser from reloading the page
+    e.preventDefault()
     setError('')
     setLoading(true)
     try {
-      setSentTo(await login(form)) // right password: a code is on its way, ask for it next
+      setSentTo(await login(form))
     } catch (err) {
-      setError(err.message) // e.g. "Invalid email or password"
+      setError(err.message)
     }
     setLoading(false)
   }
 
-  // Step 2. Back returns to this form with what you typed still in it.
   if (sentTo) {
     return (
       <CodeForm

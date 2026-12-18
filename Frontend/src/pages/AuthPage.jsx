@@ -4,14 +4,13 @@ import LoginForm from '../components/LoginForm'
 import './AuthPage.css'
 
 function AuthPage({ onAuth }) {
-  const [mode, setMode] = useState('register') // which form is shown
+  const [mode, setMode] = useState('register')
   const isRegister = mode === 'register'
 
   return (
     <div className="authPage">
       <div className="card">
         <div className="first-part">
-          {/* Decoration only: three shapes behind the content */}
           <span className="shape shape-big" aria-hidden="true"></span>
           <span className="shape shape-ring" aria-hidden="true"></span>
           <span className="shape shape-dot" aria-hidden="true"></span>
@@ -34,7 +33,6 @@ function AuthPage({ onAuth }) {
         <div className="second-part">
           <h2 className="form-title">{isRegister ? 'Create your account' : 'Log in'}</h2>
 
-          {/* The sliding switch: the pill moves under the active button */}
           <div className={`switch ${isRegister ? '' : 'switch-right'}`}>
             <span className="switch-pill" aria-hidden="true"></span>
             <button type="button" aria-pressed={isRegister} onClick={() => setMode('register')}>

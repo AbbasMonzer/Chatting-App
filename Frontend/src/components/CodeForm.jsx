@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-// Step 2 of signing up or logging in: type the 6-digit code we emailed
 function CodeForm({ email, onVerify, onResend, onBack }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
@@ -8,14 +7,14 @@ function CodeForm({ email, onVerify, onResend, onBack }) {
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e) => {
-    e.preventDefault() // stop the browser from reloading the page
+    e.preventDefault()
     setError('')
     setNotice('')
     setLoading(true)
     try {
-      await onVerify(code) // App switches to ChatPage
+      await onVerify(code)
     } catch (err) {
-      setError(err.message) // e.g. "Wrong code"
+      setError(err.message)
       setLoading(false)
     }
   }
@@ -27,7 +26,7 @@ function CodeForm({ email, onVerify, onResend, onBack }) {
       await onResend()
       setNotice('We sent you a new code')
     } catch (err) {
-      setError(err.message) // e.g. "Wait a minute before asking for another"
+      setError(err.message)
     }
   }
 
@@ -42,10 +41,9 @@ function CodeForm({ email, onVerify, onResend, onBack }) {
         <input
           name="code"
           value={code}
-          // Keep digits only, so a code pasted with spaces still works
           onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-          inputMode="numeric" // number keyboard on phones
-          autoComplete="one-time-code" // phones can offer the code from the email
+          inputMode="numeric"
+          autoComplete="one-time-code"
           placeholder="123456"
           pattern="[0-9]{6}"
           title="The 6 digits from the email"

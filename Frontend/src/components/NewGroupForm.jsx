@@ -3,10 +3,9 @@ import Avatar from './Avatar'
 import PanelHeader from './PanelHeader'
 import PeoplePicker from './PeoplePicker'
 
-// The right side while making a group: its name and its people. You become its admin.
 function NewGroupForm({ user, onCreate, onBack }) {
   const [name, setName] = useState('')
-  const [people, setPeople] = useState([]) // picked so far
+  const [people, setPeople] = useState([])
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -15,9 +14,9 @@ function NewGroupForm({ user, onCreate, onBack }) {
     setError('')
     setSaving(true)
     try {
-      await onCreate(name, people.map((person) => person.id)) // ChatPage then opens the new group
+      await onCreate(name, people.map((person) => person.id))
     } catch (err) {
-      setError(err.message) // e.g. "Pick at least one person to add"
+      setError(err.message)
       setSaving(false)
     }
   }
@@ -47,7 +46,7 @@ function NewGroupForm({ user, onCreate, onBack }) {
                   type="button"
                   className="text-button"
                   onClick={() => setPeople(people.filter((p) => p.id !== person.id))}
-                  aria-label={`Remove ${person.username}`} // screen readers hear who, not just "Remove"
+                  aria-label={`Remove ${person.username}`}
                 >
                   Remove
                 </button>

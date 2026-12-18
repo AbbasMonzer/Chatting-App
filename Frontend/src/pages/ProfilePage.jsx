@@ -3,15 +3,12 @@ import { updateProfile } from '../api/users'
 import Avatar from '../components/Avatar'
 import PanelHeader from '../components/PanelHeader'
 
-// Your own profile: your account details, and changing your username and bio.
-// It opens on the right side of ChatPage, so the live connection (and your online status) stays on.
 function ProfilePage({ user, onUserChange, onBack }) {
   const [form, setForm] = useState({ username: user.username, bio: user.bio })
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  // One handler for every field: the input's name says which one changed
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
     setSaved(false)
@@ -23,11 +20,11 @@ function ProfilePage({ user, onUserChange, onBack }) {
     setSaving(true)
     try {
       const updated = await updateProfile(form)
-      onUserChange(updated) // App keeps the new user, so the sidebar shows the new name
-      setForm({ username: updated.username, bio: updated.bio }) // as saved: lowercase, no extra spaces
+      onUserChange(updated)
+      setForm({ username: updated.username, bio: updated.bio })
       setSaved(true)
     } catch (err) {
-      setError(err.message) // e.g. "Username already taken"
+      setError(err.message)
     } finally {
       setSaving(false)
     }

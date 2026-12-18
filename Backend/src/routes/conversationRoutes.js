@@ -4,7 +4,7 @@ import requireAuth from '../middleware/requireAuth.js';
 
 const router = Router();
 
-router.use(requireAuth); // every route below needs a logged-in user
+router.use(requireAuth);
 
 router.get('/', conversationController.list);
 router.post('/', conversationController.open);

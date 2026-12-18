@@ -16,7 +16,6 @@ const messageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Loading one conversation's messages in time order
 messageSchema.index({ conversation: 1, createdAt: -1 });
 
 const Message = mongoose.model('Message', messageSchema);

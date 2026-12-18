@@ -1,4 +1,3 @@
-// The top bar of a panel on the right (profile, new group, group info): a back arrow and a title
 function PanelHeader({ title, onBack }) {
   return (
     <header className="chat-header">

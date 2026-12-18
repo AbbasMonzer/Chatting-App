@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-// A password field with a button that shows or hides what you typed
 function PasswordInput(props) {
   const [visible, setVisible] = useState(false)
 

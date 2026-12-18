@@ -13,7 +13,6 @@ const sessionSchema = new mongoose.Schema(
                  required: true, 
                  unique: true 
                },
-    // MongoDB deletes the session automatically once this date passes
     expiresAt: {
                  type: Date, 
                  required: true, 

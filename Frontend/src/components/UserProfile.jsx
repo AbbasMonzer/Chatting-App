@@ -2,15 +2,13 @@ import { useState } from 'react'
 import Avatar from './Avatar'
 import PanelHeader from './PanelHeader'
 
-// Someone else's profile, read-only (yours is ProfilePage).
-// It shows what the server sends about other people: username and bio, never the email.
 function UserProfile({ person, online, onMessage, onBack }) {
   const [error, setError] = useState('')
 
   const message = async () => {
     setError('')
     try {
-      await onMessage() // opens your private chat with them
+      await onMessage()
     } catch (err) {
       setError(err.message)
     }

@@ -3,7 +3,6 @@ import { useUserSearch } from '../hooks/useUserSearch'
 import { formatTime } from '../utils/formatTime'
 import Avatar from './Avatar'
 
-// The left column: your name, the search box, and your chats
 function Sidebar({
   user,
   conversations,
@@ -24,7 +23,7 @@ function Sidebar({
       await onStartChat(userId)
       setSearch('')
     } catch (err) {
-      setError(err.message) // e.g. the server is down: say so instead of doing nothing
+      setError(err.message)
     }
   }
 
@@ -32,7 +31,6 @@ function Sidebar({
     const last = conversation.lastMessage
     if (!last) return 'No messages yet'
     if (last.senderId === user.id) return `You: ${last.text}`
-    // In groups, say who wrote it
     return conversation.isGroup && last.senderName ? `${last.senderName}: ${last.text}` : last.text
   }
 
@@ -71,7 +69,6 @@ function Sidebar({
 
       <ul className="chat-list">
         {isSearching ? (
-          // Search results: click someone to start (or open) a chat
           results === null ? (
             <li className="list-empty">Searching...</li>
           ) : results.length === 0 ? (
@@ -92,7 +89,6 @@ function Sidebar({
         ) : conversations.length === 0 ? (
           <li className="list-empty">No chats yet. Search for someone above to start talking.</li>
         ) : (
-          // Your chats, newest first
           conversations.map((conversation) => (
             <li key={conversation.id}>
               <button
@@ -101,7 +97,7 @@ function Sidebar({
               >
                 <Avatar
                   name={conversation.name}
-                  online={onlineIds.includes(conversation.otherUser?.id)} // private chats only
+                  online={onlineIds.includes(conversation.otherUser?.id)}
                 />
                 <span className="chat-item-text">
                   <span className="chat-item-name">{conversation.name}</span>

@@ -3,14 +3,11 @@ import Avatar from './Avatar'
 import PanelHeader from './PanelHeader'
 import PeoplePicker from './PeoplePicker'
 
-// A group's details: its name, its people (click a name to see their profile), and leaving it.
-// Only the admin may rename it, add people and remove them.
 function GroupInfo({ user, conversation, onlineIds, onRename, onAddMember, onRemoveMember, onOpenMember, onBack }) {
   const isAdmin = conversation.adminId === user.id
   const [name, setName] = useState(conversation.name)
   const [error, setError] = useState('')
 
-  // Runs one change (rename, add, remove, leave) and shows its error, if any
   const run = async (change) => {
     setError('')
     try {
@@ -71,7 +68,7 @@ function GroupInfo({ user, conversation, onlineIds, onRename, onAddMember, onRem
                     type="button"
                     className="text-button"
                     onClick={() => remove(member)}
-                    aria-label={`Remove ${member.username}`} // screen readers hear who, not just "Remove"
+                    aria-label={`Remove ${member.username}`}
                   >
                     Remove
                   </button>

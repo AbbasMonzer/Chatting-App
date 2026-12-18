@@ -1,18 +1,16 @@
-/* ---------- Page and card ---------- */
-
 .authPage {
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px; /* space around the card on small screens */
+    padding: 24px;
     background-color: var(--bg);
 }
 
 .card {
     width: 100%;
     max-width: 760px;
-    min-height: 520px; /* min, not fixed: the register form needs room */
+    min-height: 520px;
     display: flex;
     border: 1px solid var(--border);
     border-radius: 15px;
@@ -20,23 +18,19 @@
     background-color: var(--surface);
 }
 
-/* ---------- Left half: welcome ---------- */
-
 .first-part {
     width: 50%;
-    background-color: var(--surface-soft); /* soft indigo tint, darker in dark mode */
-    position: relative; /* the shapes are placed relative to this half */
-    overflow: hidden;   /* cut off the parts of the shapes that stick out */
+    background-color: var(--surface-soft);
+    position: relative;
+    overflow: hidden;
 }
 
-/* Shared by all three shapes */
 .shape {
     position: absolute;
     border-radius: 50%;
     background-color: var(--main);
 }
 
-/* Big soft circle, top right, half outside */
 .shape-big {
     width: 260px;
     height: 260px;
@@ -45,7 +39,6 @@
     opacity: 0.12;
 }
 
-/* Ring, bottom left: a circle with only a thick border */
 .shape-ring {
     width: 150px;
     height: 150px;
@@ -56,7 +49,6 @@
     opacity: 0.14;
 }
 
-/* Small dot near the bottom right */
 .shape-dot {
     width: 34px;
     height: 34px;
@@ -66,7 +58,7 @@
 }
 
 .auth-logo {
-    position: relative; /* keeps the logo on top of the shapes */
+    position: relative;
     margin-left: 1.6rem;
     margin-top: 3rem;
     display: flex;
@@ -76,7 +68,7 @@
 }
 
 .welcome {
-    position: relative; /* on top of the shapes, like the logo */
+    position: relative;
     margin: 6rem 1.6rem 0;
 
     h1 {
@@ -93,8 +85,6 @@
     }
 }
 
-/* ---------- Right half: form ---------- */
-
 .second-part {
     width: 50%;
     padding: 40px 36px;
@@ -109,7 +99,6 @@
     font-weight: 600;
 }
 
-/* The Sign up | Log in switch */
 .switch {
     position: relative;
     display: grid;
@@ -121,7 +110,7 @@
     background-color: var(--bg);
 
     button {
-        position: relative; /* above the pill */
+        position: relative;
         padding: 8px 0;
         border: none;
         background: none;
@@ -135,7 +124,6 @@
     }
 }
 
-/* The colored pill that slides under the active button */
 .switch-pill {
     position: absolute;
     top: 4px;
@@ -148,12 +136,9 @@
 }
 
 .switch-right .switch-pill {
-    transform: translateX(100%); /* move one button-width to the right */
+    transform: translateX(100%);
 }
 
-/* The form fields are styled in index.css: the profile and group forms share them */
-
-/* Password field: room on the right for the eye button */
 .password-input {
     position: relative;
 
@@ -177,7 +162,6 @@
     cursor: pointer;
 }
 
-/* The code step: where the code went, then the Back and Send a new code links */
 .code-hint {
     margin: 0;
     color: var(--text-muted);
@@ -185,7 +169,7 @@
 
     strong {
         color: var(--text);
-        overflow-wrap: anywhere; /* long email addresses wrap instead of overflowing */
+        overflow-wrap: anywhere;
     }
 }
 
@@ -193,8 +177,6 @@
     display: flex;
     justify-content: space-between;
 }
-
-/* ---------- Phones: stack the halves ---------- */
 
 @media (max-width: 700px) {
     .card {

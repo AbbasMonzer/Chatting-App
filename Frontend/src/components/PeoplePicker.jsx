@@ -1,7 +1,6 @@
 import { useUserSearch } from '../hooks/useUserSearch'
 import Avatar from './Avatar'
 
-// A search box for people: click someone to pick them. People in skipIds aren't offered.
 function PeoplePicker({ label, skipIds, onPick }) {
   const { search, setSearch, results, isSearching } = useUserSearch()
   const shown = results?.filter((person) => !skipIds.includes(person.id))
@@ -14,7 +13,7 @@ function PeoplePicker({ label, skipIds, onPick }) {
         aria-label={label}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()} // Enter here must not submit the form
+        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
       />
       {isSearching && (
         <ul className="member-list">
@@ -30,7 +29,7 @@ function PeoplePicker({ label, skipIds, onPick }) {
                   className="chat-item"
                   onClick={() => {
                     onPick(person)
-                    setSearch('') // ready for the next person
+                    setSearch('')
                   }}
                 >
                   <Avatar name={person.username} />

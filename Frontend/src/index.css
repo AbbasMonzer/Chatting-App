@@ -2,36 +2,32 @@
     box-sizing: border-box;
 }
 
-/* Inputs and buttons don't use the page font by default */
 input, button, textarea, select {
     font: inherit;
 }
 
-/* Light colors (the default) */
 :root {
-    color-scheme: light dark; /* browser parts (scrollbars, inputs) follow the mode too */
+    color-scheme: light dark;
 
-    /* Inter if it loaded, otherwise the computer's own font */
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.5;
 
-    --bg: #f5f6fa;          /* page background */
-    --surface: #ffffff;     /* cards, the form side */
-    --surface-soft: #f0f1ff; /* the welcome half */
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --surface-soft: #f0f1ff;
     --text: #111827;
-    --text-muted: #6b7280;  /* hints, labels, placeholders */
+    --text-muted: #6b7280;
     --border: #e5e7eb;
 
-    --main: #4f46e5;        /* buttons, links, your own messages */
+    --main: #4f46e5;
     --main-hover: #4338ca;
-    --on-main: #ffffff;     /* text on top of --main */
+    --on-main: #ffffff;
 
-    --bubble-other: #eef0f4; /* other people's messages */
-    --danger: #dc2626;      /* error messages */
-    --online: #16a34a;      /* online dot */
+    --bubble-other: #eef0f4;
+    --danger: #dc2626;
+    --online: #16a34a;
 }
 
-/* Dark colors: used when the computer is in dark mode */
 @media (prefers-color-scheme: dark) {
     :root {
         --bg: #0f1117;
@@ -56,8 +52,6 @@ body {
     color: var(--text);
 }
 
-/* ---------- Forms: sign up, log in, profile, groups ---------- */
-
 .auth-form,
 .panel-form {
     display: flex;
@@ -81,13 +75,13 @@ body {
         border-radius: 12px;
         background-color: var(--bg);
         color: var(--text);
-        font-size: 1rem; /* 16px: anything smaller makes iPhones zoom in when you tap the field */
+        font-size: 1rem;
     }
 
     textarea {
         height: auto;
         padding: 10px 14px;
-        resize: vertical; /* only taller or shorter, never wider than the form */
+        resize: vertical;
     }
 
     input:focus,
@@ -110,7 +104,6 @@ body {
     font-size: 0.85rem;
 }
 
-/* A button that looks like a link (Try again, Remove, Send a new code) */
 .text-button {
     padding: 0;
     border: none;

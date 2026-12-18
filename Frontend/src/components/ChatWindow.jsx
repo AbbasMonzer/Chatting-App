@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { formatTime } from '../utils/formatTime'
 import Avatar from './Avatar'
 
-// The right side: the open conversation and the message box
 function ChatWindow({ user, conversation, chat, online, onSend, onRetry, onOpenInfo, onBack }) {
   const [text, setText] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
-  const bottomRef = useRef(null) // an empty div under the last message
+  const bottomRef = useRef(null)
 
-  // Whenever messages change, scroll so the newest one is visible
   useEffect(() => {
     bottomRef.current?.scrollIntoView()
   }, [chat])
@@ -31,7 +29,7 @@ function ChatWindow({ user, conversation, chat, online, onSend, onRetry, onOpenI
     setError('')
     try {
       await onSend(trimmed)
-      setText('') // only clear the box once the message was saved
+      setText('')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -40,13 +38,11 @@ function ChatWindow({ user, conversation, chat, online, onSend, onRetry, onOpenI
   }
 
   const isGroup = conversation.isGroup
-  // Under the name: online or not, or for a group, who is in it
   const status = isGroup
     ? conversation.members.map((member) => (member.id === user.id ? 'You' : member.username)).join(', ')
     : online
       ? 'Online'
       : 'Offline'
-  // The (i) button on the right opens the group's info, or the other person's profile
   const infoLabel = isGroup ? 'Group info' : 'View profile'
 
   return (

@@ -1,13 +1,10 @@
-/* ---------- Page layout: list on the left, chat on the right ---------- */
-
 .chat-page {
     height: 100vh;
-    height: 100dvh; /* on phones: the visible height, without the browser bars */
+    height: 100dvh;
     display: flex;
     background-color: var(--surface);
 }
 
-/* Shared small round button (logout, back) */
 .icon-button {
     width: 36px;
     height: 36px;
@@ -26,10 +23,9 @@
     color: var(--text);
 }
 
-/* Circle with a letter */
 .avatar {
     position: relative;
-    flex-shrink: 0; /* never squeezed by long names */
+    flex-shrink: 0;
     width: 42px;
     height: 42px;
     display: flex;
@@ -52,14 +48,11 @@
     background-color: var(--online);
 }
 
-/* The profile page's bigger circle */
 .avatar-big {
     width: 72px;
     height: 72px;
     font-size: 1.75rem;
 }
-
-/* ---------- Sidebar ---------- */
 
 .sidebar {
     width: 340px;
@@ -78,15 +71,14 @@
     border-bottom: 1px solid var(--border);
 }
 
-/* Your avatar and name: a button that opens your profile */
 .profile-button {
-    flex: 1; /* pushes the other buttons to the right */
+    flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 4px;
-    margin: -4px; /* the hover color reaches around the avatar without moving it */
+    margin: -4px;
     border: none;
     border-radius: 12px;
     background: none;
@@ -121,7 +113,7 @@
 
 .chat-list {
     flex: 1;
-    overflow-y: auto; /* only the list scrolls, the header stays */
+    overflow-y: auto;
     margin: 0;
     padding: 0 10px 10px;
     list-style: none;
@@ -158,7 +150,7 @@
 
 .chat-item-text {
     flex: 1;
-    min-width: 0; /* lets long previews shrink and get "..." */
+    min-width: 0;
     display: flex;
     flex-direction: column;
 }
@@ -172,7 +164,7 @@
     font-size: 0.85rem;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis; /* "Hello, how are y..." */
+    text-overflow: ellipsis;
 }
 
 .chat-item-time {
@@ -180,8 +172,6 @@
     color: var(--text-muted);
     font-size: 0.75rem;
 }
-
-/* ---------- Chat window ---------- */
 
 .chat-window {
     flex: 1;
@@ -209,7 +199,7 @@
 }
 
 .back-button {
-    display: none; /* only shown on phones */
+    display: none;
 }
 
 .chat-header-name {
@@ -217,8 +207,8 @@
 }
 
 .chat-header-text {
-    flex: 1; /* pushes the info button to the right */
-    min-width: 0; /* lets a long member list shrink and get "..." */
+    flex: 1;
+    min-width: 0;
 }
 
 .chat-header-status {
@@ -243,7 +233,6 @@
     color: var(--text-muted);
 }
 
-/* One bubble: other people's on the left... */
 .message {
     max-width: 70%;
     align-self: flex-start;
@@ -254,12 +243,11 @@
 
     p {
         margin: 0;
-        white-space: pre-wrap; /* keep the user's line breaks */
-        overflow-wrap: anywhere; /* break very long words instead of overflowing */
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 }
 
-/* ...yours on the right, in the main color */
 .message.mine {
     align-self: flex-end;
     border-radius: 16px 16px 4px 16px;
@@ -273,7 +261,6 @@
     }
 }
 
-/* Who wrote it, above other people's messages in groups */
 .message-sender {
     display: block;
     color: var(--main);
@@ -289,7 +276,6 @@
     text-align: right;
 }
 
-/* A one-line error under the search box, or above the message box */
 .error-line {
     margin: 0;
     padding: 6px 20px;
@@ -338,8 +324,6 @@
     cursor: default;
 }
 
-/* ---------- Panels on the right: profile, new group, group info ---------- */
-
 .panel {
     flex: 1;
     min-width: 0;
@@ -349,7 +333,7 @@
 }
 
 .panel .back-button {
-    display: flex; /* panels always have a way back, also on computers */
+    display: flex;
 }
 
 .panel-title {
@@ -358,17 +342,15 @@
     font-weight: 600;
 }
 
-/* Its labels and inputs are styled in index.css, like the login form */
 .panel-form {
     flex: 1;
     overflow-y: auto;
     width: 100%;
     max-width: 520px;
-    margin: 0 auto; /* centered on wide screens */
+    margin: 0 auto;
     padding: 24px 20px;
 }
 
-/* A small title with what belongs to it underneath (People, Members, Add people) */
 .field {
     display: flex;
     flex-direction: column;
@@ -399,7 +381,6 @@
     flex: 1;
 }
 
-/* Another member's name: a button that looks like the text and opens their profile */
 .member-link {
     padding: 0;
     border: none;
@@ -422,7 +403,6 @@
     font-size: 0.75rem;
 }
 
-/* Group name and its Rename button on one line */
 .rename-form {
     display: flex;
     align-items: flex-end;
@@ -458,7 +438,6 @@
     background-color: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
-/* Profile: the big avatar next to your account details */
 .profile-top {
     display: flex;
     align-items: center;
@@ -475,14 +454,11 @@
     font-size: 0.85rem;
 }
 
-/* Someone else's bio (UserProfile) */
 .profile-bio {
     margin: 0;
-    white-space: pre-wrap; /* keeps the line breaks they typed */
-    overflow-wrap: anywhere; /* a very long word wraps instead of widening the panel */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
-
-/* ---------- Phones: show the list OR the chat ---------- */
 
 @media (max-width: 700px) {
     .sidebar {
