@@ -39,7 +39,7 @@ To chat with yourself, sign up two users: one in a normal window and one in a pr
 While you develop, nothing is really sent:
 - Emails go to **Ethereal**, a free fake inbox. The backend terminal prints a link to each one.
 - Every email is also written to `Backend/dev-emails.log`, so you can find a code there too, even offline.
-- Addresses at `example.com` (the tests use them) are never emailed, only written to that file.
+- Addresses at `example.com` are never emailed, only written to that file.
 
 To send real emails, for example from a Gmail account: turn on 2-Step Verification for that account, create an App Password, add these lines to `Backend/.env`, then type `rs` in the backend terminal:
 ```
@@ -62,10 +62,6 @@ Your phone and your computer must be on the same Wi-Fi.
 While developing, the backend accepts the app from any local-network address on port 5173, so a new address needs no change. In production (`NODE_ENV=production`) it only accepts the addresses listed in `CLIENT_URL` in `Backend/.env`, comma-separated.
 
 The frontend needs no change: it calls the backend on the same address the page was opened from. That matters, because the browser only keeps the login cookie when the page and the backend are on the same host.
-
-## Check the backend
-
-With the backend running: `cd Backend` then `npm test`. (`test/limitFailedAttempts.test.js` needs no server; `test/api.test.js` does, and reads its codes from `dev-emails.log`.) Each run types one wrong code, which counts against the login limit of 10 per 15 minutes: after 10 runs in 15 minutes, restart the backend (`rs`).
 
 ## How the code is organized
 
