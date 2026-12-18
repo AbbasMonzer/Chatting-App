@@ -297,3 +297,15 @@ test('online status only reaches people you chat with, and logging out closes th
   maxSocket.disconnect();
   zoeSocket.disconnect();
 });
+
+test('while developing, the backend accepts our app from a local-network address, and no other site', async () => {
+  // The browser only lets a page read the answer when this header names the page's address
+  const allows = async (origin) =>
+    (await fetch(`${API}/health`, { headers: { Origin: origin } })).headers.get('access-control-allow-origin') === origin;
+
+  assert.equal(await allows('http://192.168.0.163:5173'), true); // a phone on the same Wi-Fi
+  assert.equal(await allows('http://10.0.0.7:5173'), true);
+  assert.equal(await allows('http://172.20.10.2:5173'), true); // an iPhone hotspot
+  assert.equal(await allows('http://192.168.0.163:3000'), false); // not our app's port
+  assert.equal(await allows('http://evil.example:5173'), false); // not the local network
+});

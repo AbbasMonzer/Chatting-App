@@ -28,8 +28,8 @@ const emitToUsers = (userIds, event, data) => {
   if (userIds.length > 0) io.to(userIds).emit(event, data);
 };
 
-export const setupSocket = (httpServer, clientUrls) => {
-  io = new Server(httpServer, { cors: { origin: clientUrls, credentials: true } });
+export const setupSocket = (httpServer, allowOrigin) => {
+  io = new Server(httpServer, { cors: { origin: allowOrigin, credentials: true } });
 
   // Runs once per connection: the same session cookie check as requireAuth
   io.use(async (socket, next) => {

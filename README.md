@@ -55,13 +55,11 @@ In production (`NODE_ENV=production`) these settings are required.
 
 Your phone and your computer must be on the same Wi-Fi.
 
-1. Find your computer's address: run `ipconfig` and look for **IPv4 Address** (for example `192.168.1.102`). It can change when you reconnect to the Wi-Fi.
-2. Allow that address in `Backend/.env` (comma-separated), then restart the backend. Nodemon doesn't watch `.env`, so type `rs` in its terminal:
-   ```
-   CLIENT_URL=http://localhost:5173,http://192.168.1.102:5173
-   ```
-3. Start the frontend so other devices can reach it: `npm run dev -- --host`
-4. On your phone, open `http://192.168.1.102:5173`. If it doesn't load, allow **Node.js** through Windows Firewall on private networks.
+1. Start the frontend so other devices can reach it: `npm run dev -- --host`
+2. Find your computer's address on the Wi-Fi: run `ipconfig` and look for the Wi-Fi adapter's **IPv4 Address** (for example `192.168.0.163`). Vite lists it under **Network**, next to addresses of virtual adapters such as VMware's. It can change when you reconnect to the Wi-Fi.
+3. On your phone, open `http://<that address>:5173`. If it doesn't load, allow **Node.js** through Windows Firewall on private networks.
+
+While developing, the backend accepts the app from any local-network address on port 5173, so a new address needs no change. In production (`NODE_ENV=production`) it only accepts the addresses listed in `CLIENT_URL` in `Backend/.env`, comma-separated.
 
 The frontend needs no change: it calls the backend on the same address the page was opened from. That matters, because the browser only keeps the login cookie when the page and the backend are on the same host.
 
