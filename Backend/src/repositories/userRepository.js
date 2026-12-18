@@ -8,6 +8,9 @@ export const existsByEmail = (email) => User.exists({ email });
 
 export const createUser = (data) => User.create(data);
 
+// Checks these fields against the User schema rules (e.g. username length) without saving anything
+export const validateFields = (fields) => new User(fields).validate(Object.keys(fields));
+
 export const findById = (id) => User.findById(id);
 
 // How many of these ids belong to real users

@@ -177,6 +177,23 @@
     cursor: pointer;
 }
 
+/* The code step: where the code went, then the Back and Send a new code links */
+.code-hint {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+
+    strong {
+        color: var(--text);
+        overflow-wrap: anywhere; /* long email addresses wrap instead of overflowing */
+    }
+}
+
+.code-actions {
+    display: flex;
+    justify-content: space-between;
+}
+
 /* ---------- Phones: stack the halves ---------- */
 
 @media (max-width: 700px) {

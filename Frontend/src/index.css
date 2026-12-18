@@ -104,6 +104,26 @@ body {
     color: var(--danger);
 }
 
+.form-success {
+    margin: 0;
+    color: var(--online);
+    font-size: 0.85rem;
+}
+
+/* A button that looks like a link (Try again, Remove, Send a new code) */
+.text-button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--main);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.text-button:hover {
+    text-decoration: underline;
+}
+
 .submit-button {
     height: 44px;
     margin-top: 6px;

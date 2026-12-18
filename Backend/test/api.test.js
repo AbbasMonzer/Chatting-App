@@ -1,9 +1,20 @@
 // End-to-end checks for the API. Start the server first (npm run dev), then: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { io } from 'socket.io-client';
 
 const API = process.env.API_URL ?? 'http://localhost:5000';
+
+// Outside production the server writes every email it sends to this file (src/utils/sendEmail.js).
+// The tests use example.com addresses, which the server never really emails.
+const EMAIL_LOG = new URL('../dev-emails.log', import.meta.url);
+
+// The 6-digit code in the newest email sent to this address
+const codeSentTo = async (email) => {
+  const emails = (await readFile(EMAIL_LOG, 'utf8')).trim().split('\n').map((line) => JSON.parse(line));
+  return emails.findLast((sent) => sent.to === email).text.match(/\d{6}/)[0];
+};
 
 // A tiny client that remembers its session cookie, like a browser would
 const makeClient = () => {
@@ -42,12 +53,12 @@ const connect = (client) =>
     socket.once('connect_error', reject);
   });
 
+// Signs up with the code from the email; the client is logged in afterwards
 const signUp = async (client, name) => {
-  const res = await client('POST', '/api/auth/register', {
-    username: name,
-    email: `${name}@test.com`,
-    password: 'password123',
-  });
+  const email = `${name}@example.com`;
+  const sent = await client('POST', '/api/auth/register', { username: name, email, password: 'password123' });
+  assert.equal(sent.status, 200);
+  const res = await client('POST', '/api/auth/register/verify', { email, code: await codeSentTo(email) });
   assert.equal(res.status, 201);
   return res.body.user;
 };
@@ -117,10 +128,62 @@ test('passwords are measured in bytes, the way bcrypt counts them', async () => 
   const id = Date.now().toString().slice(-8);
   const res = await makeClient()('POST', '/api/auth/register', {
     username: `ola_${id}`,
-    email: `ola_${id}@test.com`,
+    email: `ola_${id}@example.com`,
     password: 'é'.repeat(40), // 40 letters but 80 bytes: bcrypt would quietly drop the end
   });
   assert.equal(res.status, 400);
+});
+
+test('signing up needs the code we email, and the account only exists after it', async () => {
+  const id = Date.now().toString().slice(-8);
+  const email = `lee_${id}@example.com`;
+  const lee = makeClient();
+  const ivy = makeClient();
+  await signUp(ivy, `ivy_${id}`);
+  const ivyFinds = async () => (await ivy('GET', `/api/users?search=lee_${id}`)).body.users.length;
+  const register = (changes) =>
+    lee('POST', '/api/auth/register', { username: `lee_${id}`, email, password: 'password123', ...changes });
+
+  // Details that break the rules are refused before any email goes out
+  assert.equal((await register({ username: 'no spaces!' })).status, 400);
+
+  const sent = await register();
+  assert.equal(sent.status, 200);
+  assert.equal(sent.body.email, email);
+  assert.equal((await register()).status, 429); // one code email a minute per address
+  assert.equal((await lee('GET', '/api/auth/me')).status, 401); // not logged in yet
+  assert.equal(await ivyFinds(), 0); // and nobody can find the account
+
+  const done = await lee('POST', '/api/auth/register/verify', { email, code: await codeSentTo(email) });
+  assert.equal(done.status, 201);
+  assert.equal(done.body.user.username, `lee_${id}`);
+  assert.equal((await lee('GET', '/api/auth/me')).status, 200);
+  assert.equal(await ivyFinds(), 1);
+});
+
+test('logging in takes the password, then the code we email', async () => {
+  const id = Date.now().toString().slice(-8);
+  const email = `kim_${id}@example.com`;
+  await signUp(makeClient(), `kim_${id}`);
+
+  const kim = makeClient();
+  const sent = await kim('POST', '/api/auth/login', { email, password: 'password123' });
+  assert.equal(sent.status, 200);
+  assert.equal(sent.body.email, email);
+  assert.equal((await kim('GET', '/api/auth/me')).status, 401); // the password alone doesn't log in
+
+  // A wrong code is refused. Each one counts against the login limit (10 per 15 minutes per address),
+  // so running the tests more than 10 times in 15 minutes needs a server restart (type rs in its terminal).
+  assert.equal((await kim('POST', '/api/auth/login/verify', { email, code: 'wrong' })).status, 401);
+
+  const code = await codeSentTo(email);
+  const done = await kim('POST', '/api/auth/login/verify', { email, code });
+  assert.equal(done.status, 200);
+  assert.equal(done.body.user.username, `kim_${id}`);
+  assert.equal((await kim('GET', '/api/auth/me')).status, 200);
+
+  // A code works only once
+  assert.equal((await makeClient()('POST', '/api/auth/login/verify', { email, code })).status, 400);
 });
 
 test('you can change your username and bio, within the rules', async () => {

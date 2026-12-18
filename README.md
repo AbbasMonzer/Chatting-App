@@ -4,7 +4,9 @@ A small real-time chat website: sign up, search for people by username, chat one
 
 Groups: whoever creates a group is its admin, and only the admin can rename it or add and remove people. Anyone can leave; if the admin leaves, the member who joined earliest becomes admin.
 
-- **Backend:** Node.js, Express, MongoDB (Mongoose), Socket.IO
+Email codes: signing up and logging in both need a 6-digit code that the app emails. The account is only created once the sign-up code is typed, so nobody can sign up with an address that isn't theirs.
+
+- **Backend:** Node.js, Express, MongoDB (Mongoose), Socket.IO, Nodemailer
 - **Frontend:** React (Vite), plain CSS, axios
 
 ## Run it on your computer
@@ -32,6 +34,23 @@ You need **Node.js** and **MongoDB** running locally.
 
 To chat with yourself, sign up two users: one in a normal window and one in a private window.
 
+## Emails (the sign-up and login codes)
+
+While you develop, nothing is really sent:
+- Emails go to **Ethereal**, a free fake inbox. The backend terminal prints a link to each one.
+- Every email is also written to `Backend/dev-emails.log`, so you can find a code there too, even offline.
+- Addresses at `example.com` (the tests use them) are never emailed, only written to that file.
+
+To send real emails, for example from a Gmail account: turn on 2-Step Verification for that account, create an App Password, add these lines to `Backend/.env`, then type `rs` in the backend terminal:
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=you@gmail.com
+# the 16-letter App Password, without spaces
+SMTP_PASS=abcdefghijklmnop
+```
+In production (`NODE_ENV=production`) these settings are required.
+
 ## Use it on your phone
 
 Your phone and your computer must be on the same Wi-Fi.
@@ -48,7 +67,7 @@ The frontend needs no change: it calls the backend on the same address the page 
 
 ## Check the backend
 
-With the backend running: `cd Backend` then `npm test`. (`test/limitFailedAttempts.test.js` needs no server; `test/api.test.js` does.)
+With the backend running: `cd Backend` then `npm test`. (`test/limitFailedAttempts.test.js` needs no server; `test/api.test.js` does, and reads its codes from `dev-emails.log`.) Each run types one wrong code, which counts against the login limit of 10 per 15 minutes: after 10 runs in 15 minutes, restart the backend (`rs`).
 
 ## How the code is organized
 
@@ -60,15 +79,16 @@ Backend/src/
   controllers/     reads the request, sends the reply
   services/        the rules (who may read a chat, group admin rights, message checks)
   repositories/    the only place that talks to MongoDB
-  models/          User, Session, Conversation (private or group), Message
-  middleware/      requireAuth (must be logged in), limitFailedAttempts (slows password guessing), errorHandler
+  models/          User, Session, EmailCode (a code waiting to be typed), Conversation (private or group), Message
+  middleware/      requireAuth (must be logged in), limitFailedAttempts (slows password and code guessing), errorHandler
+  utils/           sendEmail (Ethereal while developing, real email with SMTP settings), AppError
 
 Frontend/src/
   App.jsx          shows AuthPage or ChatPage
   api/             the only place that calls the backend
   hooks/           useUserSearch (the search box for people)
   pages/           AuthPage, ChatPage (+ their CSS), ProfilePage (opens inside ChatPage)
-  components/      forms, Sidebar, ChatWindow, Avatar, NewGroupForm, GroupInfo, PeoplePicker
+  components/      forms (CodeForm is the email-code step), Sidebar, ChatWindow, Avatar, NewGroupForm, GroupInfo, PeoplePicker
   index.css        colors (light and dark), form styles and other global styles
 ```
 

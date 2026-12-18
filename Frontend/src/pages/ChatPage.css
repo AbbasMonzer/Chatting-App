@@ -26,20 +26,6 @@
     color: var(--text);
 }
 
-/* A button that looks like a link (Try again, Remove) */
-.text-button {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--main);
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-
-.text-button:hover {
-    text-decoration: underline;
-}
-
 /* Circle with a letter */
 .avatar {
     position: relative;
@@ -455,12 +441,6 @@
 
 .danger-button:hover {
     background-color: color-mix(in srgb, var(--danger) 10%, transparent);
-}
-
-.form-success {
-    margin: 0;
-    color: var(--online);
-    font-size: 0.85rem;
 }
 
 /* Profile: the big avatar next to your account details */

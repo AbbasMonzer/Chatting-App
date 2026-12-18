@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { register } from '../api/auth'
+import { register, verifyRegister } from '../api/auth'
 import PasswordInput from './PasswordInput'
+import CodeForm from './CodeForm'
 
 function RegisterForm({ onAuth }) {
   const [form, setForm] = useState({ username: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [sentTo, setSentTo] = useState('') // the email we sent a code to ('' = not sent yet)
 
   // One handler for every field: the input's name says which one changed
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
@@ -15,11 +17,23 @@ function RegisterForm({ onAuth }) {
     setError('')
     setLoading(true)
     try {
-      onAuth(await register(form)) // App switches to ChatPage
+      setSentTo(await register(form)) // a code is on its way: ask for it next
     } catch (err) {
       setError(err.message) // the backend's message, e.g. "Username already taken"
-      setLoading(false)
     }
+    setLoading(false)
+  }
+
+  // Step 2. Back returns to this form with what you typed still in it.
+  if (sentTo) {
+    return (
+      <CodeForm
+        email={sentTo}
+        onVerify={async (code) => onAuth(await verifyRegister({ email: sentTo, code }))}
+        onResend={() => register(form)}
+        onBack={() => setSentTo('')}
+      />
+    )
   }
 
   return (
